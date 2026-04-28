@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supriya Rani — Frontend Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5F0E8;
+    --ink: #1A1A18;
+    --ink-light: #4A4A42;
+    --accent: #C8503A;
+    --accent-light: #E8C4BC;
+    --gold: #B8963E;
+    --surface: #EDEAE0;
+    --white: #FDFCF9;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, width 0.2s, height 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.08s ease, opacity 0.2s;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+  body:has(a:hover) .cursor, body:has(button:hover) .cursor { transform: translate(-50%, -50%) scale(2.5); }
+  body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { opacity: 0; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 4rem;
+    mix-blend-mode: multiply;
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem 4rem;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-tag {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 32px; height: 1px;
+    background: var(--accent);
+  }
+  .hero-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    line-height: 1.0;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+  }
+  .hero-name em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-weight: 400;
+    color: var(--ink-light);
+    margin-bottom: 2rem;
+    line-height: 1.4;
+  }
+  .hero-desc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--ink-light);
+    max-width: 420px;
+    margin-bottom: 2.5rem;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 0.85rem 1.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    cursor: none;
+  }
+  .btn-primary:hover { background: var(--accent); transform: translateY(-2px); }
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    padding: 0.85rem 1.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: none;
+  }
+  .btn-outline:hover { background: var(--ink); color: var(--cream); transform: translateY(-2px); }
+
+  .hero-right {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-graphic {
+    position: absolute;
+    inset: 0;
+    background: var(--surface);
+    clip-path: polygon(15% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  .hero-stats {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 4rem;
+  }
+  .stat-card {
+    background: var(--white);
+    padding: 1.5rem 2rem;
+    border-left: 3px solid var(--accent);
+    opacity: 0;
+    transform: translateX(30px);
+    animation: slideIn 0.6s forwards;
+  }
+  .stat-card:nth-child(1) { animation-delay: 0.3s; }
+  .stat-card:nth-child(2) { animation-delay: 0.5s; }
+  .stat-card:nth-child(3) { animation-delay: 0.7s; }
+  @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+
+  /* SKILLS */
+  .skills-section {
+    padding: 6rem 4rem;
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .section-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-eyebrow::before { content: ''; display: block; width: 32px; height: 1px; background: var(--accent); }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 3rem;
+    line-height: 1.15;
+  }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .skill-item {
+    padding: 1.75rem;
+    background: var(--ink);
+    transition: background 0.2s;
+  }
+  .skill-item:hover { background: #2A2A26; }
+  .skill-name {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+  .skill-level {
+    height: 2px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+  .skill-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 1px;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .skill-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* EXPERIENCE */
+  .exp-section {
+    padding: 6rem 4rem;
+    background: var(--white);
+  }
+  .exp-timeline { max-width: 800px; }
+  .exp-item {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--surface);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .exp-item.visible { opacity: 1; transform: translateY(0); }
+  .exp-date {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--ink-light);
+    padding-top: 0.25rem;
+  }
+  .exp-company {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    color: var(--ink);
+    margin-bottom: 0.2rem;
+  }
+  .exp-role {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+  .exp-points { list-style: none; }
+  .exp-points li {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--ink-light);
+    padding-left: 1rem;
+    position: relative;
+    margin-bottom: 0.35rem;
+  }
+  .exp-points li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* PROJECTS */
+  .projects-section {
+    padding: 6rem 4rem;
+    background: var(--cream);
+  }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .project-card {
+    background: var(--white);
+    padding: 2rem;
+    border: 1px solid transparent;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: none;
+  }
+  .project-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .project-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent-light);
+    padding: 0.2rem 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .project-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+    color: var(--ink);
+  }
+  .project-desc {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--ink-light);
+    margin-bottom: 1.5rem;
+  }
+  .project-tech { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tech-pill {
+    font-size: 0.72rem;
+    font-weight: 500;
+    background: var(--surface);
+    color: var(--ink-light);
+    padding: 0.25rem 0.65rem;
+    border-radius: 2rem;
+  }
+  .project-link {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+    margin-top: 1.25rem;
+    letter-spacing: 0.05em;
+    transition: gap 0.2s;
+  }
+  .project-link:hover { gap: 0.7rem; }
+
+  /* CONTACT */
+  .contact-section {
+    padding: 6rem 4rem;
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .contact-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .contact-title em { font-style: italic; color: var(--accent); }
+  .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-link {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--white);
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); }
+  .contact-icon {
+    width: 36px; height: 36px;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 4rem;
+    background: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  footer span {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* HERO ANIMATION */
+  .hero-left > * {
+    opacity: 0;
+    animation: fadeUp 0.7s forwards;
+  }
+  .hero-tag { animation-delay: 0.1s; }
+  .hero-name { animation-delay: 0.2s; }
+  .hero-title { animation-delay: 0.3s; }
+  .hero-desc { animation-delay: 0.4s; }
+  .hero-cta { animation-delay: 0.5s; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1.25rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 7rem 1.5rem 3rem; }
+    .hero-right { display: none; }
+    .skills-section, .exp-section, .projects-section, .contact-section { padding: 4rem 1.5rem; }
+    .contact-section { grid-template-columns: 1fr; }
+    .exp-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--cream); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div id="app">
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">SR.</a>
+    <ul class="nav-links">
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-tag">Frontend Developer · Pune, India</div>
+      <h1 class="hero-name">Supriya<br><em>Rani.</em></h1>
+      <p class="hero-title">Building interfaces that<br>people love to use.</p>
+      <p class="hero-desc">
+        6 years of frontend experience across Vue.js, JavaScript, and Angular.
+        I turn complex requirements into clean, performant, and accessible web applications.
+      </p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn-primary">Get in touch →</a>
+        <a href="#experience" class="btn-outline">View my work</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-graphic"></div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-num">6</div>
+          <div class="stat-label">Years of experience</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Companies · frameworks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">30%</div>
+          <div class="stat-label">Performance improvement delivered</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="skills-section" id="skills">
+    <div class="section-eyebrow">Technical skills</div>
+    <h2 class="section-title">What I build<br><em style="font-style:italic;color:rgba(255,255,255,0.5)">with.</em></h2>
+    <div class="skills-grid">
+      <div class="skill-item" v-for="skill in skills" :key="skill.name">
+        <div class="skill-name">{{ skill.name }}</div>
+        <div class="skill-level">
+          <div class="skill-bar" :style="{ width: animateSkills ? skill.level + '%' : '0%' }"></div>
+        </div>
+        <div class="skill-tag">{{ skill.tag }}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="exp-section" id="experience">
+    <div class="section-eyebrow">Work history</div>
+    <h2 class="section-title" style="font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);margin-bottom:3rem;line-height:1.15">Where I've<br>worked.</h2>
+    <div class="exp-timeline">
+      <div class="exp-item" v-for="(job, i) in experience" :key="i" :class="{ visible: visibleItems[i] }" :ref="el => { if (el) expRefs[i] = el }">
+        <div class="exp-date">
+          <div style="font-weight:600;color:#1A1A18;margin-bottom:0.2rem">{{ job.period }}</div>
+          <div>{{ job.company }}</div>
+          <div style="margin-top:0.5rem;font-size:0.75rem;color:#C8503A">{{ job.location }}</div>
+        </div>
+        <div>
+          <div class="exp-company">{{ job.company }}</div>
+          <div class="exp-role">{{ job.role }}</div>
+          <ul class="exp-points">
+            <li v-for="point in job.points" :key="point">{{ point }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="projects-section" id="projects">
+    <div class="section-eyebrow">Portfolio</div>
+    <h2 style="font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);line-height:1.15">Things I've<br><em style="font-style:italic;color:#C8503A">built.</em></h2>
+    <div class="projects-grid">
+      <div class="project-card" v-for="project in projects" :key="project.title">
+        <span class="project-tag">{{ project.tag }}</span>
+        <h3 class="project-title">{{ project.title }}</h3>
+        <p class="project-desc">{{ project.desc }}</p>
+        <div class="project-tech">
+          <span class="tech-pill" v-for="tech in project.tech" :key="tech">{{ tech }}</span>
+        </div>
+        <a :href="project.link" class="project-link" target="_blank">View project →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contact">
+    <div>
+      <div class="section-eyebrow">Get in touch</div>
+      <h2 class="contact-title">Let's work<br><em>together.</em></h2>
+      <p style="margin-top:1.5rem;font-size:1rem;line-height:1.8;color:#4A4A42;max-width:360px">
+        I'm open to frontend roles — full-time, contract, or remote. If you have an interesting project or position, I'd love to hear from you.
+      </p>
+    </div>
+    <div class="contact-links">
+      <a href="mailto:supriya.rani2202@gmail.com" class="contact-link">
+        <span class="contact-icon">✉</span>
+        supriya.rani2202@gmail.com
+      </a>
+      <a href="tel:7903577787" class="contact-link">
+        <span class="contact-icon">☎</span>
+        +91 79035 77787
+      </a>
+      <a href="https://www.linkedin.com/in/supriya-rani-322279137" target="_blank" class="contact-link">
+        <span class="contact-icon">in</span>
+        linkedin.com/in/supriya-rani
+      </a>
+      <a href="#" class="contact-link">
+        <span class="contact-icon">&lt;/&gt;</span>
+        github.com/supriya-rani
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Supriya Rani</span>
+    <span>Built with Vue.js · Deployed on Netlify</span>
+  </footer>
+
+</div>
+
+<script>
+const { createApp, ref, onMounted, reactive } = Vue;
+
+createApp({
+  setup() {
+    const animateSkills = ref(false);
+    const expRefs = reactive({});
+    const visibleItems = reactive({});
+
+    const skills = [
+      { name: 'Vue.js', level: 90, tag: 'Core framework' },
+      { name: 'JavaScript ES6+', level: 88, tag: 'Foundation' },
+      { name: 'HTML5 & CSS3', level: 92, tag: 'Markup & styling' },
+      { name: 'Bootstrap / SASS', level: 85, tag: 'Styling' },
+      { name: 'REST APIs & Axios', level: 82, tag: 'Integration' },
+      { name: 'Angular 4', level: 70, tag: 'Additional framework' },
+      { name: 'Git & SVN', level: 80, tag: 'Version control' },
+      { name: 'React (Learning)', level: 25, tag: 'In progress' },
+    ];
+
+    const experience = [
+      {
+        period: 'Sep 2021 – Apr 2025',
+        company: 'Clarion Technologies',
+        location: 'Pune',
+        role: 'Software Engineer L2',
+        points: [
+          'Built responsive frontend applications in Vue.js for multiple client projects',
+          'Improved application performance and page load time by ~30% through UI optimisation',
+          'Built reusable component libraries reducing development time across projects',
+          'Integrated REST APIs and managed async data rendering at scale',
+        ]
+      },
+      {
+        period: 'Sep 2019 – Apr 2021',
+        company: 'Possible',
+        location: 'Bangalore',
+        role: 'Frontend Developer',
+        points: [
+          'Developed marketing and consultation pages using Vue.js and Bootstrap',
+          'Built high-conversion landing pages with interactive features — BMI calculator, OTP flow, slot booking',
+          'Integrated frontend logic with backend APIs in close collaboration with backend teams',
+        ]
+      },
+      {
+        period: 'Nov 2018 – Sep 2019',
+        company: 'Tek Systems',
+        location: 'Client: Micro Focus',
+        role: 'Software Developer',
+        points: [
+          'Developed UI modules using Angular 4, HTML, CSS, and Bootstrap',
+          'Migrated CSS to SASS for better maintainability and scalability',
+          'Participated in Agile sprints and integrated REST APIs',
+        ]
+      },
+    ];
+
+    const projects = [
+      {
+        tag: 'Vue.js · Coming soon',
+        title: 'Job Application Tracker',
+        desc: 'A personal dashboard to track job applications, interview stages, and follow-up reminders. Built to solve my own job search chaos.',
+        tech: ['Vue.js', 'JavaScript', 'CSS3', 'LocalStorage'],
+        link: '#'
+      },
+      {
+        tag: 'Vue.js · Coming soon',
+        title: 'Toddler Daily Tracker',
+        desc: 'A simple, calm app to log a toddler\'s meals, naps, activities, and moods through the day. Designed for one-handed use.',
+        tech: ['Vue.js', 'Bootstrap', 'REST API'],
+        link: '#'
+      },
+      {
+        tag: 'This site',
+        title: 'Portfolio — supriya.dev',
+        desc: 'This portfolio. Designed and built from scratch in Vue.js with a focus on clean typography and thoughtful layout.',
+        tech: ['Vue.js', 'CSS3', 'Netlify'],
+        link: '#'
+      },
+    ];
+
+    onMounted(() => {
+      // Skill bar animation
+      setTimeout(() => { animateSkills.value = true; }, 800);
+
+      // Scroll observer for experience items
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const idx = Object.values(expRefs).indexOf(entry.target);
+            if (idx !== -1) visibleItems[idx] = true;
+          }
+        });
+      }, { threshold: 0.2 });
+
+      setTimeout(() => {
+        Object.values(expRefs).forEach(el => { if (el) observer.observe(el); });
+      }, 100);
+    });
+
+    return { skills, experience, projects, animateSkills, expRefs, visibleItems };
+  }
+}).mount('#app');
+
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+</script>
+</body>
+</html>
